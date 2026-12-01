@@ -1,0 +1,6 @@
+[package]
+name = "aoc26"
+
+[[bin]]
+name = "day1"
+path = "day1.rs"
