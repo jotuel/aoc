@@ -22,5 +22,6 @@ path = "day4.rs"
 name = "day5"
 path = "day5.rs"
 
-[dependencies]
-atoi = "3"
+[[bin]]
+name = "day6"
+path = "day6.rs"
