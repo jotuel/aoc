@@ -1,7 +1,7 @@
 use ::std::fs;
 use std::collections::{HashSet, VecDeque};
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 enum Operation {
     Division(i32),
     Multiply(i32),
@@ -10,6 +10,45 @@ enum Operation {
     Backspace,
     Value(i32),
     Invalid,
+}
+
+impl Operation {
+    fn perform(self: Self, input: i32) -> i32 {
+        match self {
+            Operation::Octal => format!("{:o}", input).parse::<i32>().unwrap(),
+            Operation::Division(divider) => input / divider,
+            Operation::Value(val) => input * 10 + val,
+            Operation::Backspace => input / 10,
+            Operation::Transform(replace) => input
+                .to_string()
+                .replace(&replace.0.to_string(), &replace.1.to_string())
+                .parse()
+                .unwrap(),
+            Operation::Multiply(multiplier) => input * multiplier,
+            Operation::Invalid => 0,
+        }
+    }
+}
+
+impl From<&str> for Operation {
+    fn from(value: &str) -> Self {
+        let oper = value.trim_matches(['[', ']', '\n']);
+        if oper == "bksp" {
+            Operation::Backspace
+        } else if oper == "oct" {
+            Operation::Octal
+        } else if let Some((a, b)) = oper.split_once("->") {
+            Operation::Transform((a.parse().unwrap(), b.parse().unwrap()))
+        } else if let Some(nbr) = oper.strip_prefix('*') {
+            Operation::Multiply(nbr.parse().unwrap())
+        } else if let Some(nbr) = oper.strip_prefix('/') {
+            Operation::Division(nbr.parse().unwrap())
+        } else if let Ok(nbr) = oper.parse() {
+            Operation::Value(nbr)
+        } else {
+            Operation::Invalid
+        }
+    }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error + 'static>> {
@@ -26,13 +65,13 @@ fn solve_first(input: Vec<&str>) -> i32 {
     let mut unique: HashSet<i32> = HashSet::new();
     unique.insert(0);
     for op in operations.iter() {
-        let v = perform(op, 0);
+        let v = op.perform(0);
         unique.insert(v);
         for op1 in operations.iter() {
-            let v1 = perform(op1, v);
+            let v1 = op1.perform(v);
             unique.insert(v1);
             for op2 in operations.iter() {
-                let v2 = perform(op2, v1);
+                let v2 = op2.perform(v1);
                 unique.insert(v2);
             }
         }
@@ -59,7 +98,7 @@ fn solve_second(input: Vec<&str>) -> i32 {
 }
 
 fn perform_with_limit(op: &Operation, input: i32) -> i32 {
-    let candidate = perform(op, input);
+    let candidate = op.perform(input);
     if candidate >= 10_000 {
         input
     } else {
@@ -67,41 +106,10 @@ fn perform_with_limit(op: &Operation, input: i32) -> i32 {
     }
 }
 
-fn perform(op: &Operation, input: i32) -> i32 {
-    match *op {
-        Operation::Octal => format!("{:o}", input).parse::<i32>().unwrap(),
-        Operation::Division(divider) => input / divider,
-        Operation::Value(val) => input * 10 + val,
-        Operation::Backspace => input / 10,
-        Operation::Transform(replace) => input
-            .to_string()
-            .replace(&replace.0.to_string(), &replace.1.to_string())
-            .parse()
-            .unwrap(),
-        Operation::Multiply(multiplier) => input * multiplier,
-        Operation::Invalid => 0,
-    }
-}
-
 fn parse_to_operations(input: Vec<&str>) -> Vec<Operation> {
     let mut operations: Vec<Operation> = Vec::new();
     for op in input {
-        let oper = op.trim_matches(['[', ']', '\n']);
-        let operation = if oper == "bksp" {
-            Operation::Backspace
-        } else if oper == "oct" {
-            Operation::Octal
-        } else if let Some((a, b)) = oper.split_once("->") {
-            Operation::Transform((a.parse().unwrap(), b.parse().unwrap()))
-        } else if let Some(nbr) = oper.strip_prefix('*') {
-            Operation::Multiply(nbr.parse().unwrap())
-        } else if let Some(nbr) = oper.strip_prefix('/') {
-            Operation::Division(nbr.parse().unwrap())
-        } else if let Ok(nbr) = oper.parse() {
-            Operation::Value(nbr)
-        } else {
-            Operation::Invalid
-        };
+        let operation = op.into();
         operations.push(operation);
     }
     operations
