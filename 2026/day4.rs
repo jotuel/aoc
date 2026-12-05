@@ -12,7 +12,8 @@ fn main() -> Result<(), Box<dyn std::error::Error + 'static>> {
         .fold(0, |acc, bc| acc + count_instructions(bc.to_string()));
     let input: String = input.join("");
     let result_2 = count_instructions(input.clone());
-    println!("{:?}. {}, {}", input, result_1, result_2);
+    let result = (result_1, result_2);
+    println!("{:?}", result);
     Ok(())
 }
 

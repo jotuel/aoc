@@ -54,9 +54,8 @@ impl From<&str> for Operation {
 fn main() -> Result<(), Box<dyn std::error::Error + 'static>> {
     let binding = fs::read_to_string("./day5.txt")?;
     let input: Vec<&str> = binding.split(" ").filter(|op| !op.is_empty()).collect();
-    let result_1 = solve_first(input.clone());
-    let result_2 = solve_second(input.clone());
-    println!("{:?}\n{}, {}", input, result_1, result_2);
+    let result = (solve_first(input.clone()), solve_second(input.clone()));
+    println!("{:?}", result);
     Ok(())
 }
 

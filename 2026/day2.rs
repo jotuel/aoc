@@ -78,8 +78,8 @@ fn main() -> Result<(), Box<dyn std::error::Error + 'static>> {
     }
     input.sort_by_key(|k| FarthestDistanceOrdering::from(*k) as i32);
     let result_2 = distance(&input);
-
-    println! {"{}, {}", result_1, result_2};
+    let result = (result_1, result_2);
+    println! {"{:?}", result};
     Ok(())
 }
 

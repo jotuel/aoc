@@ -19,7 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error + 'static>> {
     let trees = extract_trees(input);
     let result_1 = count_squares(&trees);
     let result_2 = count_rotated_squares(trees);
-    println!("{}, {}", result_1, result_2);
+    let result = (result_1, result_2);
+    println!("{:?}", result);
     Ok(())
 }
 
