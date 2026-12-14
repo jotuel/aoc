@@ -1,2 +1,2 @@
-[target.'cfg(bench())']
+[target.'cfg(all())']
 runner = ["/usr/bin/hyperfine"]
